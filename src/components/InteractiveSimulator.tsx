@@ -2,14 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  CheckCircle2,
-  MessageCircle,
-  Sparkles,
-  Calculator,
-  FileCheck2,
-  AlertCircle,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, FileCheck2, MessageCircle } from 'lucide-react';
 
 interface ParsedDemo {
   amount: string;
@@ -81,7 +74,7 @@ export function InteractiveSimulator() {
   const [ecocash, setEcocash] = useState(145);
   const [innbucks, setInnbucks] = useState(85);
   const [zigRate, setZigRate] = useState(26.5);
-  const [showReport, setShowReport] = useState(false);
+  const [showReport, setShowReport] = useState(true);
 
   const zigUsdEq = zigRate > 0 ? zigCash / zigRate : 0;
   const totalCashUsd = usdCash + zigUsdEq + ecocash + innbucks;
@@ -92,271 +85,282 @@ export function InteractiveSimulator() {
   const verifiedPct = totalCashUsd > 0 ? Math.round((digitalUsd / totalCashUsd) * 100) : 0;
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {/* 1. Interactive SMS Parser */}
-      <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950 text-emerald-400">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-zinc-950">1. Instant SMS Parser</h3>
-            <p className="text-xs text-zinc-500">Tap a sample or edit the text</p>
-          </div>
-        </div>
-
-        <div className="mb-3 flex flex-wrap gap-1.5">
-          {SAMPLE_SMS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setSmsText(s.text)}
-              className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
-                smsText === s.text
-                  ? 'border-zinc-950 bg-zinc-950 text-white'
-                  : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-
-        <textarea
-          rows={3}
-          value={smsText}
-          onChange={(e) => setSmsText(e.target.value)}
-          className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-3 font-mono text-xs leading-relaxed text-zinc-800 focus:border-zinc-950 focus:bg-white focus:outline-none"
-          aria-label="Sample EcoCash or InnBucks SMS"
-        />
-
-        <div className="mt-4 flex-1">
-          {parsed ? (
-            <motion.div
-              key={parsed.ref + parsed.amount}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs"
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1 font-bold text-emerald-800">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Status: Verified
-                </span>
-                <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-900 border border-emerald-200">
-                  {parsed.ref}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-zinc-800">
-                <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-500">Amount</span>
-                  <strong className="text-sm tabular-nums">
-                    {parsed.currency === 'USD' ? `$${parsed.amount} USD` : `ZiG ${parsed.amount}`}
-                  </strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-500">Channel</span>
-                  <strong className="text-sm">{parsed.channel}</strong>
-                </div>
-                <div className="col-span-2">
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-500">Sender</span>
-                  <strong className="text-sm">{parsed.sender}</strong>
-                </div>
-              </div>
-            </motion.div>
-          ) : (
-            <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>Paste a valid EcoCash or InnBucks SMS containing an amount and reference code.</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 2. Daily Multi-Currency Calculator */}
-      <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950 text-white">
-            <Calculator className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-zinc-950">2. Multi-Currency Calculator</h3>
-            <p className="text-xs text-zinc-500">Live conversion at morning rate</p>
-          </div>
-        </div>
-
-        <div className="space-y-3 text-xs">
-          <label className="block">
-            <div className="mb-1 flex justify-between font-medium text-zinc-700">
-              <span>USD Cash</span>
-              <span className="font-bold tabular-nums">{fmtUsd(usdCash)}</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1000}
-              step={10}
-              value={usdCash}
-              onChange={(e) => setUsdCash(Number(e.target.value))}
-              className="w-full accent-zinc-950"
-            />
-          </label>
-
-          <label className="block">
-            <div className="mb-1 flex justify-between font-medium text-zinc-700">
-              <span>ZiG Cash (at {zigRate.toFixed(1)} / USD)</span>
-              <span className="font-bold tabular-nums">
-                ZiG {zigCash.toLocaleString()} ({fmtUsd(zigUsdEq)})
-              </span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={15000}
-              step={250}
-              value={zigCash}
-              onChange={(e) => setZigCash(Number(e.target.value))}
-              className="w-full accent-zinc-950"
-            />
-          </label>
-
-          <label className="block">
-            <div className="mb-1 flex justify-between font-medium text-zinc-700">
-              <span>EcoCash (USD)</span>
-              <span className="font-bold tabular-nums text-emerald-700">{fmtUsd(ecocash)}</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1000}
-              step={5}
-              value={ecocash}
-              onChange={(e) => setEcocash(Number(e.target.value))}
-              className="w-full accent-emerald-600"
-            />
-          </label>
-
-          <label className="block">
-            <div className="mb-1 flex justify-between font-medium text-zinc-700">
-              <span>InnBucks (USD)</span>
-              <span className="font-bold tabular-nums text-emerald-700">{fmtUsd(innbucks)}</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1000}
-              step={5}
-              value={innbucks}
-              onChange={(e) => setInnbucks(Number(e.target.value))}
-              className="w-full accent-emerald-600"
-            />
-          </label>
-
-          <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
-            <span className="font-medium text-zinc-600">Today&apos;s ZiG Rate</span>
-            <input
-              type="number"
-              step="0.5"
-              min="1"
-              value={zigRate}
-              onChange={(e) => setZigRate(Math.max(1, Number(e.target.value) || 26.5))}
-              className="w-20 rounded-lg border border-zinc-300 bg-white px-2 py-1 text-right font-bold tabular-nums focus:border-zinc-950 focus:outline-none"
-              aria-label="ZiG to USD rate"
-            />
-          </div>
-        </div>
-
-        <div className="mt-4 rounded-xl bg-zinc-950 p-4 text-white">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-              True USD Total
+    <div className="neu-surface rounded-[28px] p-3 sm:p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {/* 01 · SMS Parser */}
+        <div className="neu-card flex flex-col rounded-2xl p-6">
+          <div className="mb-5 flex items-baseline justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+              01 · SMS Parser
             </span>
-            <span className="text-[11px] font-semibold text-emerald-400">
-              {verifiedPct}% Digital
+            <span className="glass-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+              Live regex
             </span>
           </div>
-          <p className="mt-1 text-3xl font-extrabold tabular-nums">{fmtUsd(totalCashUsd)}</p>
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-              style={{ width: `${verifiedPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
 
-      {/* 3. Interactive 6 PM WhatsApp Report Preview */}
-      <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
-            <MessageCircle className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-zinc-950">3. The 6 PM WhatsApp Brief</h3>
-            <p className="text-xs text-zinc-500">Generated from your live sliders</p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowReport(true)}
-          className="mb-4 w-full rounded-xl bg-zinc-950 py-3 text-sm font-bold text-white transition hover:bg-zinc-800 active:scale-[0.99]"
-        >
-          {showReport ? 'Refresh 6 PM Report' : 'Generate 6 PM Report'}
-        </button>
-
-        <div className="flex-1">
-          <AnimatePresence mode="wait">
-            {showReport ? (
-              <motion.div
-                key={`${totalCashUsd.toFixed(0)}-${verifiedPct}`}
-                initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-                className="rounded-2xl border border-emerald-200 bg-[#ECFDF5] p-4 font-sans text-xs leading-relaxed text-zinc-900 shadow-inner"
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {SAMPLE_SMS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSmsText(s.text)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                  smsText === s.text
+                    ? 'bg-zinc-950 text-white shadow-sm'
+                    : 'glass-pill text-zinc-700 hover:text-zinc-950'
+                }`}
               >
-                <p className="font-bold text-zinc-950">Harare Auto Fix — 6 PM Pulse</p>
-                <p className="mb-2 text-emerald-700 font-semibold">● Healthy Day</p>
-                <div className="space-y-1 border-y border-emerald-200/80 py-2 tabular-nums">
-                  <p>
-                    <strong>Real Profit:</strong> {fmtUsd(realProfit)}
-                  </p>
-                  <p className="text-zinc-600">
-                    Sales {fmtUsd(totalCashUsd)} − Est. Costs {fmtUsd(estCosts)}
-                  </p>
-                </div>
-                <div className="space-y-1 py-2 tabular-nums">
-                  <p>
-                    <strong>Cash Drawer:</strong> {fmtUsd(cashDrawerUsd)}
-                  </p>
-                  <p>
-                    <strong>Digital Money:</strong> {fmtUsd(digitalUsd)}
-                  </p>
-                  <p className="text-amber-700 font-semibold">
-                    Overdue Debtors: $150.00 (2 shops)
-                  </p>
-                </div>
-                <div className="mt-1 flex items-center justify-between text-[10px] text-zinc-500">
-                  <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                    <FileCheck2 className="h-3 w-3" /> Ready to forward
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          <textarea
+            rows={3}
+            value={smsText}
+            onChange={(e) => setSmsText(e.target.value)}
+            className="neu-well w-full rounded-xl p-3 font-mono text-[11px] leading-relaxed text-zinc-800 focus:outline-none"
+            aria-label="Sample EcoCash or InnBucks SMS"
+          />
+
+          <div className="mt-4 flex-1">
+            {parsed ? (
+              <motion.div
+                key={parsed.ref + parsed.amount}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="neu-well rounded-xl p-4 text-xs"
+              >
+                <div className="mb-3 flex items-center justify-between border-b border-zinc-200/80 pb-2.5">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Verified
                   </span>
-                  <span>18:00 ✓✓</span>
+                  <span className="font-mono text-[10px] font-medium text-zinc-500">
+                    {parsed.ref}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider text-zinc-400">Amount</span>
+                    <strong className="mt-0.5 block text-sm tabular-nums text-zinc-950">
+                      {parsed.currency === 'USD' ? `$${parsed.amount}` : `ZiG ${parsed.amount}`}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider text-zinc-400">Channel</span>
+                    <strong className="mt-0.5 block text-sm text-zinc-950">{parsed.channel}</strong>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="block text-[10px] uppercase tracking-wider text-zinc-400">Sender</span>
+                    <strong className="mt-0.5 block text-sm text-zinc-950">{parsed.sender}</strong>
+                  </div>
                 </div>
               </motion.div>
             ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="flex h-full min-h-[190px] flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-6 text-center text-xs text-zinc-500"
-              >
-                <MessageCircle className="mb-2 h-6 w-6 text-zinc-400" />
-                <p>
-                  Adjust the sliders and tap <strong>Generate 6 PM Report</strong> to preview the exact WhatsApp message sent to the owner.
-                </p>
-              </motion.div>
+              <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-900">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>Paste a valid EcoCash or InnBucks SMS with an amount and reference code.</span>
+              </div>
             )}
-          </AnimatePresence>
+          </div>
+        </div>
+
+        {/* 02 · Multi-Currency Balance */}
+        <div className="neu-card flex flex-col rounded-2xl p-6">
+          <div className="mb-5 flex items-baseline justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+              02 · Daily Balance
+            </span>
+            <span className="glass-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-700">
+              1 USD = {zigRate.toFixed(1)} ZiG
+            </span>
+          </div>
+
+          <div className="space-y-4 text-xs">
+            <label className="block">
+              <div className="mb-1.5 flex justify-between">
+                <span className="text-zinc-600">USD Cash</span>
+                <span className="font-semibold tabular-nums text-zinc-950">{fmtUsd(usdCash)}</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={1000}
+                step={10}
+                value={usdCash}
+                onChange={(e) => setUsdCash(Number(e.target.value))}
+                className="neu-slider"
+              />
+            </label>
+
+            <label className="block">
+              <div className="mb-1.5 flex justify-between">
+                <span className="text-zinc-600">ZiG Cash</span>
+                <span className="font-semibold tabular-nums text-zinc-950">
+                  {zigCash.toLocaleString()} <span className="text-zinc-400">({fmtUsd(zigUsdEq)})</span>
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={15000}
+                step={250}
+                value={zigCash}
+                onChange={(e) => setZigCash(Number(e.target.value))}
+                className="neu-slider"
+              />
+            </label>
+
+            <label className="block">
+              <div className="mb-1.5 flex justify-between">
+                <span className="text-zinc-600">EcoCash (USD)</span>
+                <span className="font-semibold tabular-nums text-emerald-700">{fmtUsd(ecocash)}</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={1000}
+                step={5}
+                value={ecocash}
+                onChange={(e) => setEcocash(Number(e.target.value))}
+                className="neu-slider neu-slider-emerald"
+              />
+            </label>
+
+            <label className="block">
+              <div className="mb-1.5 flex justify-between">
+                <span className="text-zinc-600">InnBucks (USD)</span>
+                <span className="font-semibold tabular-nums text-emerald-700">{fmtUsd(innbucks)}</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={1000}
+                step={5}
+                value={innbucks}
+                onChange={(e) => setInnbucks(Number(e.target.value))}
+                className="neu-slider neu-slider-emerald"
+              />
+            </label>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-3">
+              <span className="text-zinc-500">Morning ZiG Rate</span>
+              <input
+                type="number"
+                step="0.5"
+                min="1"
+                value={zigRate}
+                onChange={(e) => setZigRate(Math.max(1, Number(e.target.value) || 26.5))}
+                className="w-20 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-right font-semibold tabular-nums text-zinc-950 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                aria-label="ZiG to USD rate"
+              />
+            </div>
+          </div>
+
+          <div className="mt-5 border-t border-zinc-200 pt-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-400">
+                True USD Total
+              </span>
+              <span className="text-[11px] font-semibold text-emerald-700">
+                {verifiedPct}% digital
+              </span>
+            </div>
+            <p className="font-display mt-1 text-3xl font-bold tracking-tight tabular-nums text-zinc-950">
+              {fmtUsd(totalCashUsd)}
+            </p>
+            <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-zinc-100">
+              <div
+                className="h-full bg-emerald-600 transition-all duration-300"
+                style={{ width: `${verifiedPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* 03 · 6 PM WhatsApp Brief */}
+        <div className="neu-card flex flex-col rounded-2xl p-6">
+          <div className="mb-5 flex items-baseline justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+              03 · 6 PM Brief
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowReport((v) => !v)}
+              className="glass-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-zinc-900 transition hover:text-emerald-700"
+            >
+              {showReport ? 'Reset' : 'Generate'}
+            </button>
+          </div>
+
+          <div className="flex flex-1 flex-col justify-between">
+            <AnimatePresence mode="wait">
+              {showReport ? (
+                <motion.div
+                  key={`${Math.round(totalCashUsd)}-${verifiedPct}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="neu-well rounded-2xl p-5 text-xs leading-relaxed text-zinc-800"
+                >
+                  <div className="mb-3 flex items-center justify-between border-b border-zinc-100 pb-2.5">
+                    <span className="font-display font-bold text-zinc-950">Harare Auto Fix</span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                      Healthy Day
+                    </span>
+                  </div>
+                  <div className="space-y-1.5 border-b border-zinc-100 pb-3 tabular-nums">
+                    <div className="flex justify-between">
+                      <span className="text-zinc-500">Real Profit</span>
+                      <strong className="text-zinc-950">{fmtUsd(realProfit)}</strong>
+                    </div>
+                    <div className="flex justify-between text-[11px] text-zinc-400">
+                      <span>Sales {fmtUsd(totalCashUsd)}</span>
+                      <span>Costs {fmtUsd(estCosts)}</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 py-3 tabular-nums">
+                    <div className="flex justify-between">
+                      <span className="text-zinc-500">Cash Drawer</span>
+                      <span className="font-medium text-zinc-900">{fmtUsd(cashDrawerUsd)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-zinc-500">Digital Money</span>
+                      <span className="font-medium text-emerald-700">{fmtUsd(digitalUsd)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-zinc-500">Overdue Debtors</span>
+                      <span className="font-semibold text-amber-700">$150.00</span>
+                    </div>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between pt-2 text-[10px] text-zinc-400 border-t border-zinc-100">
+                    <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                      <FileCheck2 className="h-3 w-3" /> Ready for WhatsApp
+                    </span>
+                    <span>18:00</span>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.button
+                  type="button"
+                  onClick={() => setShowReport(true)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex h-full min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white p-6 text-center text-xs text-zinc-500 transition hover:border-zinc-950 hover:text-zinc-950"
+                >
+                  <MessageCircle className="mb-2 h-5 w-5" />
+                  <span>Click to generate 6 PM WhatsApp Brief</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
+
+            <p className="mt-4 text-[11px] leading-relaxed text-zinc-500">
+              Move any slider to watch profit, cash drawer, and digital balance update live.
+            </p>
+          </div>
         </div>
       </div>
     </div>
